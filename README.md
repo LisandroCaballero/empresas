@@ -44,11 +44,12 @@ src/
 │
 ├── infrastructure/           # Capa de Infraestructura (Adaptadores)
 │   └── persistence/          # Implementaciones de persistencia
-│       ├── repositories/     # Repositorios en memoria
-│       │   ├── empresa.repository.ts
-│       │   └── transferencia.repository.ts
+│       ├── repositories/     # Repositorios MongoDB
+│       │   ├── empresa-mongodb.repository.ts
+│       │   └── transferencia-mongodb.repository.ts
 │       └── services/         # Servicios de infraestructura
-│           └── datos-iniciales.service.ts
+│           ├── mongodb.service.ts
+│           └── datos-iniciales-mongodb.service.ts
 │
 └── presentation/             # Capa de Presentación (Controladores)
     └── controllers/
@@ -165,85 +166,6 @@ El proyecto usa **MongoDB Atlas (Cloud)** para persistir los datos:
 - `empresaId` en transferencias - Para búsquedas por empresa
 - `fecha` en transferencias - Para consultas de "último mes"
 
-## 📬 Probar con Postman
-
-
-
-### Colección de Requests
-
-#### 1. Obtener empresas con transferencias
-- **Método:** `GET`
-- **URL:** `http://localhost:3000/empresas/con-transferencias`
-- **Headers:** No requiere headers especiales
-- **Expected:** Array de empresas que realizaron transferencias en el último mes
-
-#### 2. Obtener empresas adheridas
-- **Método:** `GET`
-- **URL:** `http://localhost:3000/empresas/adheridas`
-- **Headers:** No requiere headers especiales
-- **Expected:** Array de empresas adheridas en el último mes
-
-#### 3. Registrar adhesión - Pyme
-- **Método:** `POST`
-- **URL:** `http://localhost:3000/empresas/adhesion`
-- **Headers:**
-  ```
-  Content-Type: application/json
-  ```
-- **Body (raw JSON):**
-  ```json
-  {
-    "nombre": "Mi Nueva Pyme",
-    "cuit": "20-11111111-1",
-    "tipo": "Pyme"
-  }
-  ```
-- **Expected:** 201 Created con la empresa creada
-
-#### 4. Registrar adhesión - Corporativa
-- **Método:** `POST`
-- **URL:** `http://localhost:3000/empresas/adhesion`
-- **Headers:**
-  ```
-  Content-Type: application/json
-  ```
-- **Body (raw JSON):**
-  ```json
-  {
-    "nombre": "Mi Nueva Corporativa",
-    "cuit": "20-22222222-2",
-    "tipo": "Corporativa"
-  }
-  ```
-- **Expected:** 201 Created con la empresa creada
-
-#### 5. Error - CUIT duplicado
-- **Método:** `POST`
-- **URL:** `http://localhost:3000/empresas/adhesion`
-- **Body (raw JSON):**
-  ```json
-  {
-    "nombre": "Empresa Duplicada",
-    "cuit": "20-12345678-9",
-    "tipo": "Pyme"
-  }
-  ```
-- **Expected:** 400 Bad Request con mensaje de error
-
-#### 6. Error - Tipo inválido
-- **Método:** `POST`
-- **URL:** `http://localhost:3000/empresas/adhesion`
-- **Body (raw JSON):**
-  ```json
-  {
-    "nombre": "Empresa Inválida",
-    "cuit": "20-33333333-3",
-    "tipo": "TipoInvalido"
-  }
-  ```
-- **Expected:** 400 Bad Request con mensaje de error
-
-
 ## 🧪 Pruebas
 
 ### Ejecutar pruebas unitarias:
@@ -282,19 +204,14 @@ Las pruebas utilizan **Jest** y siguen el patrón AAA (Arrange, Act, Assert).
 ```json
 [
   {
-    "id": "1",
-    "nombre": "Empresa Antigua 1",
+    "id": "uuid-empresa",
+    "nombre": "Empresa Ejemplo",
     "cuit": "20-12345678-9",
     "tipo": "Pyme",
-    "fechaAdhesion": "2024-01-15T00:00:00.000Z"
+    "fechaAdhesion": "2024-03-15T00:00:00.000Z"
   }
 ]
 ```
-
-**Ejemplo en Postman:**
-- Método: `GET`
-- URL: `http://localhost:3000/empresas/con-transferencias`
-- Headers: No requiere headers especiales
 
 ---
 
@@ -308,26 +225,14 @@ Las pruebas utilizan **Jest** y siguen el patrón AAA (Arrange, Act, Assert).
 ```json
 [
   {
-    "id": "3",
-    "nombre": "Nueva Pyme",
+    "id": "uuid-empresa",
+    "nombre": "Nueva Empresa",
     "cuit": "20-34567890-1",
-    "tipo": "Pyme",
-    "fechaAdhesion": "2024-02-15T00:00:00.000Z"
-  },
-  {
-    "id": "4",
-    "nombre": "Nueva Corporativa",
-    "cuit": "20-45678901-2",
     "tipo": "Corporativa",
     "fechaAdhesion": "2024-03-01T00:00:00.000Z"
   }
 ]
 ```
-
-**Ejemplo en Postman:**
-- Método: `GET`
-- URL: `http://localhost:3000/empresas/adheridas`
-- Headers: No requiere headers especiales
 
 ---
 
@@ -362,57 +267,45 @@ Las pruebas utilizan **Jest** y siguen el patrón AAA (Arrange, Act, Assert).
 }
 ```
 
-**Ejemplo en Postman:**
-- Método: `POST`
-- URL: `http://localhost:3000/empresas/adhesion`
-- Headers:
-  ```
-  Content-Type: application/json
-  ```
-- Body (raw JSON):
-  ```json
-  {
-    "nombre": "Mi Nueva Empresa",
-    "cuit": "20-99999999-9",
-    "tipo": "Pyme"
-  }
-  ```
-
-**Ejemplo para empresa Corporativa:**
-```json
-{
-  "nombre": "Mi Nueva Corporativa",
-  "cuit": "20-88888888-8",
-  "tipo": "Corporativa"
-}
-```
-
 **Errores posibles:**
-
-- **400 Bad Request**: 
-  - Campos requeridos faltantes
-  - Tipo inválido (debe ser "Pyme" o "Corporativa")
-  - CUIT duplicado
+- **400 Bad Request**: Campos requeridos faltantes, tipo inválido, o CUIT duplicado
   ```json
   {
     "statusCode": 400,
     "message": "Ya existe una empresa con el CUIT 20-12345678-9"
   }
   ```
-
 - **500 Internal Server Error**: Error interno del servidor
 
+---
 
-### . Datos de Prueba
+## 🎯 Diseño de Decisión
 
-Al iniciar la aplicación, se cargan automáticamente datos de prueba:
-- Empresas antiguas (no adheridas en el último mes)
-- Empresas nuevas (adheridas en el último mes)
-- Transferencias asociadas
+### Arquitectura Hexagonal
 
-Esto permite probar los endpoints inmediatamente.
+Se eligió la **Arquitectura Hexagonal** para garantizar:
+- **Independencia del framework**: El dominio no depende de NestJS
+- **Testabilidad**: Fácil de testear con mocks de repositorios
+- **Flexibilidad**: Cambiar de MongoDB a otra base de datos sin afectar el dominio
+- **Mantenibilidad**: Código organizado por capas con responsabilidades claras
 
+### MongoDB Atlas
 
+Se eligió **MongoDB Atlas** (cloud) porque:
+- No requiere configuración local
+- Escalable y confiable
+- Fácil de compartir para evaluación
+- Índices optimizados para consultas rápidas
+
+### Programación Orientada a Objetos
+
+El proyecto aplica principios de POO:
+- **Herencia**: `EmpresaPyme` y `EmpresaCorporativa` extienden `Empresa`
+- **Polimorfismo**: Método `getTipo()` implementado en cada subclase
+- **Encapsulación**: Validaciones dentro de las entidades
+- **Abstracción**: Interfaces de repositorios definen contratos
+
+---
 
 
 Desarrollado para el Challenge Técnico de Interbanking
