@@ -1,0 +1,90 @@
+{
+  "ejemplos": {
+    "input_exitoso_pyme": {
+      "description": "Input válido para registrar una empresa Pyme",
+      "event": {
+        "httpMethod": "POST",
+        "path": "/empresas/adhesion",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"nombre\":\"Mi Nueva Pyme\",\"cuit\":\"20-12345678-9\",\"tipo\":\"Pyme\"}"
+      }
+    },
+    "input_exitoso_corporativa": {
+      "description": "Input válido para registrar una empresa Corporativa",
+      "event": {
+        "httpMethod": "POST",
+        "path": "/empresas/adhesion",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"nombre\":\"Mi Nueva Corporativa\",\"cuit\":\"20-98765432-1\",\"tipo\":\"Corporativa\"}"
+      }
+    },
+    "output_exitoso": {
+      "description": "Respuesta exitosa cuando se crea la empresa",
+      "statusCode": 201,
+      "headers": {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*"
+      },
+      "body": {
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "nombre": "Mi Nueva Pyme",
+        "cuit": "20-12345678-9",
+        "tipo": "Pyme",
+        "fechaAdhesion": "2024-12-15T10:30:00.000Z"
+      }
+    },
+    "output_error_validacion": {
+      "description": "Respuesta cuando faltan campos requeridos",
+      "statusCode": 400,
+      "headers": {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*"
+      },
+      "body": {
+        "error": "El nombre es requerido, El CUIT es requerido",
+        "statusCode": 400
+      }
+    },
+    "output_error_cuit_duplicado": {
+      "description": "Respuesta cuando el CUIT ya existe",
+      "statusCode": 409,
+      "headers": {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*"
+      },
+      "body": {
+        "error": "Ya existe una empresa con el CUIT 20-12345678-9",
+        "statusCode": 409
+      }
+    },
+    "output_error_formato_cuit": {
+      "description": "Respuesta cuando el formato del CUIT es inválido",
+      "statusCode": 400,
+      "headers": {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*"
+      },
+      "body": {
+        "error": "El CUIT debe tener el formato XX-XXXXXXXX-X",
+        "statusCode": 400
+      }
+    },
+    "output_error_tipo_invalido": {
+      "description": "Respuesta cuando el tipo de empresa es inválido",
+      "statusCode": 400,
+      "headers": {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*"
+      },
+      "body": {
+        "error": "El tipo debe ser \"Pyme\" o \"Corporativa\"",
+        "statusCode": 400
+      }
+    }
+  }
+}
+

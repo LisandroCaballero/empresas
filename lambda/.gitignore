@@ -1,0 +1,8 @@
+node_modules/
+*.zip
+*.js
+*.js.map
+*.d.ts
+.env
+.aws-sam/
+
